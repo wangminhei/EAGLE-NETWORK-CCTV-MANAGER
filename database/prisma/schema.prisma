@@ -1,0 +1,54 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model Device {
+  id           String   @id @default(uuid())
+  ip           String   @unique
+  mac          String?
+  hostname     String?
+  vendor       String?
+  model             String?
+  firmware          String?
+  serialNumber      String?
+  hardwareId        String?
+  httpPort          Int?
+  httpsPort         Int?
+  rtspPort          Int?
+  authType          String?
+  authUsername      String?
+  authPassword      String?
+  onvifSupport      Boolean  @default(false)
+  onvifVersion      String?
+  onvifCapabilities String?
+  onvifServices     String?
+  onvifProfiles     String?
+  type              String   @default("Unknown")
+  status            String   @default("Offline")
+  group             String?
+  tags              String?
+  responseTime      Int?
+  openPorts         String?
+  firstSeen         DateTime @default(now())
+  lastSeen          DateTime @updatedAt
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+  logs              Log[]
+}
+
+model Log {
+  id        String   @id @default(uuid())
+  deviceId  String?
+  device    Device?  @relation(fields: [deviceId], references: [id])
+  action    String
+  message   String
+  user      String?
+  result    String?
+  errorCode String?
+  createdAt DateTime @default(now())
+}
